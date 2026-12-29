@@ -518,9 +518,14 @@ class Mobapad:
             raise RuntimeError(
                 "device_name não definido."
             )
-        if "Joy-L" in self.device_name:
+        # S1/M6 names end in "-Joy-L"/"-Joy-R", M12 S names in "-S-L"/"-S-R"
+        is_left = self.device_name.endswith("-L")
+        is_right = self.device_name.endswith("-R")
+        is_m12 = self.device_name in M12_LEFT_NAMES + M12_RIGHT_NAMES
+        if is_left or (is_right and is_m12):
+            # the M12 S uses motor1 and motor2 on both sides
             await self.set_left_vibration(level)
-        elif "Joy-R" in self.device_name:
+        elif is_right:
             await self.set_right_vibration(level)
         else:
             raise RuntimeError(
@@ -528,7 +533,7 @@ class Mobapad:
             )
         await asyncio.sleep(1)
         motor = await self.get_motor()
-        if "Joy-L" in self.device_name:
+        if is_left:
             print(
                 f"Left vibration level: {motor.motor1}"
             )
